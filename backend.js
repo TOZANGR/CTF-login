@@ -1,9 +1,3 @@
-// Source - https://stackoverflow.com/a/26235820
-
-// Posted by Muhammed Neswine, modified by community. See post 'Timeline' for change history
-
-// Retrieved 2026-12-01, License - CC BY-SA 4.0
-
 
 // required packages
 const express = require('express');
@@ -52,12 +46,17 @@ app.post('/logon', function(request, response){
 	console.log(postbody)
 	// checking the PIN against the pin list
 	for (const key of Object.keys(pindict)) { 
-		if (key == (postbody.pin * 1)) {	
-			console.log("valid pin")
-			// TODO: sanitize input
-			// TODO: prevent 500 errors on duplicate kets
-			insert.run(postbody.username, pindict[postbody.pin]);
-			authorized = true;
+		if (key == (postbody.pin * 1)) {
+			try {
+				console.log("valid pin")
+				// TODO: sanitize input
+				insert.run(postbody.username, pindict[postbody.pin]);
+				authorized = true;
+			} catch (error) {
+				console.log("Duplicate Username");
+				break;
+
+			}
 		}
 	}
 	if (authorized == true){
@@ -74,8 +73,8 @@ app.post('/logon', function(request, response){
 		response.redirect("/test");
 	}
 	else {
-		// TODO: should be a 401 response
-		response.send("Invalid PIN");
+		response.status(401)
+		response.send("Invalid PIN or Username");
 	}
 	console.log(query.all())
 
