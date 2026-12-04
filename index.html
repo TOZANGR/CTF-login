@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>CTF sign-on</title>
+</head>
+
+<body>
+  <label for="uname">Username</label>
+  <input type="text" id="uname" name="fname"><br><br>
+  <label for="pin">Team PIN</label>
+  <input type="text" id="pin" name="lname"><br><br>
+  <button onclick="send()" id="submitbutton" type="submit" value="submit">
+<script>
+async function send(){
+// this is a very basic function to make a post request when the button is pressed
+// i chose this over a form element because the fetch API is more customizable
+
+// the most important thing one could do to this file is write some CSS
+var user = document.getElementById("uname").value
+var userpin = document.getElementById("pin").value
+const url = "http://localhost:3000/logon"
+  try {
+    const response = await fetch(url,
+	{ 
+	headers: {'Content-Type': 'application/json'},
+	method: "POST",
+	body: JSON.stringify({ username: user, pin: userpin}),
+	redirect: "follow"
+
+	}
+
+);
+    if (!response.ok) {
+      throw new Error(`Response status: ${response.status}`);
+    }
+      if (response.redirected) {
+    location.href = response.url
+  }
+    const result = await response.json();
+    console.log(result);
+  } catch (error) {
+    console.error(error.message);
+  }
+}
+
+</script>
+</body>
+
+</html>
